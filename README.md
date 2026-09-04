@@ -1,176 +1,52 @@
 # PanHub · 全网最全的网盘搜索
 
-用一个搜索框，搜遍阿里云盘、夸克、百度网盘、115、迅雷等热门网盘资源。即搜即得、聚合去重、免费开源、零广告、轻量部署。
+> 一个搜索框，搜遍全网网盘资源 —— 即搜即得、聚合去重、轻量部署
 
 **在线体验**：<https://panhub.shenzjd.com>
 
-> 免责声明：本项目仅用于技术学习与搜索聚合演示，不存储、不传播任何受版权保护的内容。
+## ✨ 核心特性
 
----
+- **多源聚合**：80+ Telegram 频道 + 20+ 第三方插件，聚合去重、智能排序、插件熔断隔离
+- **影视榜单**：豆瓣 12 分类，点击即可一键搜索
+- **链接探活**：服务端检测失效 / 需密码链接，自动标记角标
+- **实时热搜**：聚合全网搜索词，词云展示 + 每日榜单
+- **多端部署**：Docker / Vercel / Cloudflare Workers
 
-## 🚀 快速部署
+## 🚀 快速开始
 
-### Vercel 一键部署
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwu529778790%2Fpanhub.shenzjd.com&project-name=panhub&repository-name=panhub.shenzjd.com)
-
-### Cloudflare Workers 一键部署
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/wu529778790/panhub.shenzjd.com)
-
-### Docker 部署
 ```bash
-# 快速启动
-docker run --name panhub -p 3000:3000 -d ghcr.io/wu529778790/panhub.shenzjd.com:latest
-
-# 数据持久化（推荐）
-mkdir -p /root/panhub/data
-docker run -d --name panhub -p 3000:3000 \
-  -v /root/panhub/data:/app/data \
+# Docker（数据持久化）
+docker run -d -p 4000:4000 -v /root/panhub/data:/app/data \
   ghcr.io/wu529778790/panhub.shenzjd.com:latest
 ```
 
-### 本地开发
-```bash
-pnpm install
-pnpm dev          # 开发服务器
-pnpm test         # 运行测试
-pnpm build        # 构建生产版
-```
+## ⚡ 一键部署
 
----
+| 平台 | 部署方式 |
+|------|---------|
+| Vercel | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwu529778790%2Fpanhub.shenzjd.com&project-name=panhub) |
+| Cloudflare Workers | [![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fwu529778790%2Fpanhub.shenzjd.com) |
 
-## ✨ 核心功能
+> Cloudflare Workers 构建命令使用 `npm run build:cf`（Nitro Cloudflare 预设）。
+> 部署环境变量参考 `.env.example`（复制为 `.env` 后修改）。
 
-### 智能搜索
-- **优先级频道**：高优先级频道优先处理，响应速度提升 50%+
-- **批量并发**：独立配置优先/普通频道并发数
-- **智能缓存**：LRU 淘汰 + 内存监控 + 过期清理
-- **暂停/继续**：搜索过程可随时暂停，找到结果立即停止
+- 本地开发：`npm install && npm run dev`；测试：`npm test`
 
-### 用户体验
-- **实时热搜**：展示其他用户搜索词，点击即可搜索
-- **SQLite 持久化**：热搜数据本地存储（支持内存降级）
-- **深色模式**：完整支持深色主题
+## 📦 支持平台
 
-### 稳定性
-- **自动重试**：网络请求失败自动重试（指数退避）
-- **超时控制**：可配置超时，避免无限等待
-- **优雅降级**：单个插件失败不影响整体
+阿里云盘 / 夸克 / 百度网盘 / 115 / 迅雷 / UC / 天翼云盘 / 123 网盘 / 移动云盘 / 磁力链接
 
----
+## 🛡️ 免责声明
 
-## 📖 使用说明
+- 不存储、不传播任何受版权保护的内容；资源链接均来自公开网络
+- 请遵守当地法律法规与平台使用条款；侵权问题请联系源站处理
 
-### 搜索流程
-1. **输入关键词并回车**开始搜索
-2. **快速结果**：优先频道先返回（~50ms）
-3. **深度结果**：剩余频道继续加载
-4. **自动合并**：结果去重、按时间排序、分类型展示
+## 🛡️ 运维
 
-### 操作按钮
-- **暂停/继续**：随时控制搜索过程
-- **重置**：取消所有请求，清空结果和输入框
-- **热搜词**：点击直接搜索
+- [Bot 防御与黑名单运维](./docs/bot-defense-and-tuning.md)：IP 黑名单机制、公众号登录强制认证说明、手工解封 SQL
 
-### 设置配置
-右上角设置面板可配置：
-- 插件管理（启用/禁用）
-- TG 频道列表（优先/普通）
-- 性能参数（并发数、超时时间、缓存）
+## 📄 版权声明
 
----
+Copyright © 2025-2026 shenzjd. All rights reserved.
 
-## 🔧 技术架构
-
-### 核心模块
-```
-server/core/
-├── cache/memoryCache.ts      # LRU 缓存系统
-├── services/searchService.ts # 搜索服务（优先级批处理）
-├── services/hotSearchSQLite.ts # SQLite 热搜持久化
-├── services/tg.ts            # TG 频道抓取
-├── plugins/manager.ts        # 插件管理器
-└── utils/fetch.ts            # 网络请求（重试+超时）
-```
-
-### 热搜系统
-```
-用户搜索 → useSearch.ts → 记录到 SQLite → GET /api/hot-searches → 标签云展示
-```
-
-**特点**：不分类，所有搜索词统一展示为智能标签云，按频次决定视觉权重。
-
----
-
-## 🧪 测试
-
-```bash
-pnpm test                    # 所有单元测试
-pnpm test:api                # API 集成测试
-pnpm test:coverage           # 测试覆盖率
-```
-
-**测试覆盖**：60+ 测试用例，核心逻辑 >90% 覆盖
-
----
-
-## ⚙️ 环境变量
-
-| 变量名 | 默认值 | 说明 |
-|--------|--------|------|
-| `LOG_LEVEL` | `info` | 日志级别 |
-| `NITRO_PRESET` | auto-detect | 部署预设 |
-| `PORT` | `3000` | 服务端口 |
-
----
-
-## 🔍 常见问题
-
-### 1. Docker 数据不持久化？
-检查是否挂载数据目录并使用 SQLite 模式：
-```bash
-curl http://localhost:3000/api/hot-search-stats
-# 应返回 "mode": "sqlite"
-```
-
-### 2. 如何查看热搜数据？
-```bash
-# 查看热搜
-curl http://localhost:3000/api/hot-searches?limit=30
-```
-
-### 3. 内存模式 vs SQLite 模式？
-- **内存模式**：重启丢失数据，无需安装，适合开发/测试
-- **SQLite 模式**：永久保存，需要编译环境，适合生产
-- **Cloudflare Workers**：仅支持内存模式
-
-### 4. 热搜记录规则？
-- 搜索**开始时**立即记录（不管是否有结果）
-- 自动刷新显示
-- 保留最近 30 条高频搜索
-- 自动过滤敏感词
-
----
-
-## 🛡️ 版权与合规
-
-- PanHub 不存储任何内容，所有链接来自公开网络
-- 请遵守当地法律法规与平台使用条款
-- 侵权问题请联系源站处理
-
----
-
-## 📄 许可证
-
-MIT License
-
----
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
-**开发规范**：
-- TypeScript 编写
-- 核心功能必须包含单元测试
-- 提交前运行 `pnpm test`
-- 使用 Conventional Commits
+本仓库代码仅供学习参考，未经授权禁止用于任何商业用途或二次分发。
